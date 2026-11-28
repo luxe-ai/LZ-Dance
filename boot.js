@@ -37,14 +37,45 @@
       req.onupgradeneeded=()=>req.result.createObjectStore('imports');
       req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error);
     });
+    function merge(incoming) {
+      validate(incoming);
+      const identity = row => {
+        const url = new URL(row.url);
+        return url.hostname + '/' + url.pathname.split('/').filter(Boolean).pop();
+      };
+      return new Promise((resolve,reject) => {
+        const tx=db.transaction('imports','readwrite');
+        const store=tx.objectStore('imports'), get=store.get('collection');
+        get.onsuccess=()=>{
+          const rows=new Map((get.result||[]).map(row=>[identity(row),row]));
+          for (const row of incoming) {
+            const id=identity(row), prior=rows.get(id);
+            rows.set(id,{...prior,...row,cover:row.cover || prior?.cover || ''});
+          }
+          store.put([...rows.values()],'collection');
+        };
+        tx.oncomplete=resolve; tx.onabort=()=>reject(tx.error);
+      });
+    }
+    const unlock=new URLSearchParams(location.hash.slice(1)).get('unlock');
+    if(unlock) {
+      try {
+        const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+        const key=await crypto.subtle.importKey('raw',bytes(unlock),{name:'AES-GCM'},false,['decrypt']);
+        const response=await fetch('./collection.lock');
+        if(!response.ok) throw Error();
+        const packet=new Uint8Array(await response.arrayBuffer());
+        const decrypted=await crypto.subtle.decrypt({name:'AES-GCM',iv:packet.slice(0,12)},key,packet.slice(12));
+        await merge(JSON.parse(new TextDecoder().decode(decrypted)));
+        history.replaceState(null,'',location.pathname+location.search);
+        document.querySelector('#source-status').textContent='收藏已逐条导入本机，可筛选、打卡和参与游戏推荐。';
+      } catch { document.querySelector('#source-status').textContent='清单未能解锁，请用完整的私人链接重试。'; }
+    }
     fileInput.onchange=async () => {
       const file=fileInput.files[0]; if (!file) return;
       try {
         const rows=validate(JSON.parse(await file.text()));
-        const tx=db.transaction('imports','readwrite');
-        tx.oncomplete=()=>location.reload();
-        tx.onabort=()=>{owner.textContent='保存失败，请检查本机存储空间。';};
-        tx.objectStore('imports').put(rows,'collection');
+        await merge(rows); location.reload();
       } catch { owner.textContent='请选择练舞库导出的收藏 JSON 文件。'; }
       fileInput.value='';
     };
