@@ -1,0 +1,83 @@
+#calendar-dialog{position:fixed;inset:0;margin:auto;width:min(480px,95vw);max-height:92vh;overflow:auto;padding:clamp(14px,4vw,26px);border:0;border-radius:20px;color:#28252a}
+#calendar-dialog::backdrop{background:#16131b66}
+#calendar-dialog header,.minutes,.day-actions{display:flex;align-items:center;gap:8px}
+#calendar-dialog header{justify-content:space-between}
+#calendar-dialog h2,#calendar-dialog h3{margin:0}
+#calendar-dialog h3{font-size:17px;margin-top:14px}
+#calendar-dialog p{font-size:13px;color:#5b5257;margin:8px 0 14px}
+#calendar-dialog button{color:inherit;background:#f5f3f4;border:0;border-radius:9px;cursor:pointer;font:inherit}
+#calendar-close{width:34px;height:34px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:13px}
+#calendar-days{margin-top:5px}
+#calendar-days button{height:44px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:3px}
+#calendar-days button:disabled{opacity:.4;cursor:default}
+#calendar-days button[aria-pressed=true]{outline:2px solid #ac3055;outline-offset:-2px}
+#calendar-days small{font-size:10px;line-height:13px}
+.duration-bar{position:absolute;bottom:4px;left:6%;width:88%;display:flex;height:3px}
+.duration-bar i,.legend i{background:#c03d68}
+.duration-bar i+i,.legend i+i{background:#227c78}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-left:5px}
+.minutes label{flex:1;font-size:13px}.minutes{margin:10px 0}
+.minutes input{display:block;width:100%;margin-top:4px;padding:7px;border:1px solid #cdc6ca;border-radius:7px;font:inherit}
+.day-actions{flex-wrap:wrap}.day-actions button{padding:7px 10px;font-size:13px!important}
+#day-form button:first-child{background:#a52e53;color:white}
+#day-status{font-size:13px}
+#draw-reel{display:none}.rolling #draw-result{display:none}
+.rolling #draw-reel{display:block;overflow:hidden;font-size:28px;font-weight:bold;color:#af2d55;margin:12px 0}
+#draw-reel span{display:block;animation:reel-step 90ms ease-out both}
+@keyframes reel-step{from{opacity:.3;transform:translateY(55%)}to{opacity:1;transform:translateY(0)}}
+#draw-dialog{width:min(440px,94vw);max-height:94vh;overflow:auto}
+.ticket{padding:16px;background:#fff4dc;border:1px dashed #d29d68;border-radius:14px}
+.target-caption{font-size:12px;color:#854824}
+#scratch-target{display:block;color:#9e2545;font-size:30px}
+.ticket p,#scratch-message{font-size:13px}
+#scratch-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#scratch-grid button{position:relative;overflow:hidden;border:0;border-radius:7px;background:#fff;color:#473c38;font:bold 16px/1.2 inherit;font-family:inherit;font-size:16px;font-weight:650;height:46px;padding:0;user-select:none}
+#scratch-grid canvas:not(.practice-symbol){position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#scratch-grid .hit{color:#a42548;background:#ffdfdf;box-shadow:inset 0 0 0 2px #c73b60}
+@media(prefers-reduced-motion:no-preference){#scratch-grid .hit{animation:scratch-hit .32s ease-out}@keyframes scratch-hit{50%{transform:scale(1.035)}}}
+.practice-quick{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}
+#calendar-dialog .practice-quick button{background:#e3f3f0;color:#195f59;padding:7px 9px}
+#calendar-days button{touch-action:manipulation;user-select:none}
+#draw-dialog{isolation:isolate;background:#a9243c;color:#fff1cc;border:1px solid #79192f;border-radius:8px;padding:20px;box-shadow:0 16px 60px #26151b66;background-image:repeating-linear-gradient(125deg,transparent 0 7px,#fff1 7px 8px)}
+#draw-dialog h2{font-family:Georgia,"Microsoft YaHei",serif;font-size:clamp(28px,6vw,38px);font-weight:900;letter-spacing:.06em;text-shadow:2px 3px #691c32;margin:0 0 14px}
+#draw-close{color:#fff2cd}
+#draw-dialog .ticket{position:relative;padding:14px 16px 18px;color:#3b3031;background:#fff2cf;background-image:repeating-radial-gradient(ellipse at top right,transparent 0 6px,#a7774914 7px 8px,transparent 9px 11px);border:1px solid #663536;border-radius:3px;box-shadow:0 3px 0 #64192b}
+.ticket-print{display:flex;justify-content:space-between;border-bottom:3px double #b58265;color:#813841;padding-bottom:5px;margin-bottom:10px;font:bold 11px/1.2 Georgia,serif;letter-spacing:.18em}
+#scratch-target{font-weight:900;letter-spacing:.02em}
+#scratch-grid{padding:7px;border:1px solid #bc9979;border-radius:6px;background:#f7e5bd;gap:6px}
+#scratch-grid button{border:1px solid #88888890;border-radius:4px;box-shadow:inset 0 0 5px #836d3b30}
+#scratch-message{border-top:2px dashed #f3c89899;margin:16px -20px 10px;padding:12px 20px 0;font-weight:650}
+#draw-dialog #draw-action{background:#ffe299;color:#722338;font-weight:bold;box-shadow:0 3px 0 #702037}
+.scratch-debris{position:absolute;inset:0;z-index:4;overflow:hidden;pointer-events:none}
+.scratch-debris i{position:absolute;clip-path:polygon(0 17%,68% 0,100% 58%,24% 100%);pointer-events:none}
+#scratch-grid{gap:0;padding:0;overflow:hidden;touch-action:none;user-select:none;cursor:crosshair}
+#scratch-grid button{border:0;border-radius:0;box-shadow:none}
+#scratch-grid button:disabled{pointer-events:none}
+@media (any-pointer:fine){
+  #scratch-grid,#scratch-grid button,#scratch-grid canvas:not(.practice-symbol){cursor:url("scraper.svg") 5 27,crosshair}
+}
+#scratch-match{background:#fff2cf;color:#542335;border-radius:6px;padding:12px;margin:0 0 12px}
+#scratch-match a{display:block;color:#87243c;font-weight:700;margin:5px 0}
+#scratch-match button{border:0;padding:5px 0;background:none;color:#713241;cursor:pointer;text-decoration:underline}
+#draw-dialog{background:#2d2428;border:3px solid #211c23;border-radius:10px;box-shadow:0 7px 0 #17141a,0 18px 80px #120e18aa}
+#draw-dialog::backdrop{background:#30232ada;backdrop-filter:blur(3px)}
+#draw-dialog .ticket{background:repeating-conic-gradient(from -9deg at 90% 0%,#ffc267 0deg 8deg,#ffb350 8deg 16deg);border:3px solid #352636;box-shadow:3px 4px 0 #130e14}
+#draw-dialog h2{font-family:system-ui,sans-serif;text-shadow:2px 3px #903c42}
+#scratch-grid{background:#ffe6a4;border:2px solid #433342;border-radius:4px}
+#scratch-grid button,#scratch-grid button.hit{display:flex;align-items:center;justify-content:center;gap:2px;color:#312838;background-color:#ffdfa1;background-image:radial-gradient(#dbad6e 0.8px,transparent 1px);background-size:6px 6px;font:bold clamp(13px,3.4vw,17px) system-ui,sans-serif;box-shadow:inset -1px -1px #b89266;opacity:1}
+#scratch-grid canvas.practice-symbol{width:18px;height:24px;image-rendering:pixelated;flex:none}
+#scratch-grid button.hit{background-color:#ffe94b;background-image:repeating-conic-gradient(from 0deg,#ffe94b 0 12deg,#ffd33e 12deg 24deg);color:#42283c;box-shadow:inset 0 0 0 2px #ac662c}
+#scratch-grid button.hit span{background:#ffe152}
+#draw-dialog #draw-action{border-radius:5px;border:2px solid #241d25;background:#fbd450;color:#342638;box-shadow:2px 3px #100e13}
+@media(max-width:380px){#scratch-grid canvas.practice-symbol{width:12px;height:17px}}#arcade{position:fixed;inset:0;margin:auto;width:min(430px,94vw);max-height:90vh;overflow:auto;border:3px solid #392933;border-radius:12px;background:#fff1cc;padding:22px;color:#372733;box-shadow:5px 7px #32232b}
+#arcade::backdrop{background:#312330bf}#arcade h2{margin:0 0 16px;font-size:26px}
+#arcade button,#scratch-back{padding:9px 14px;border:2px solid #47313e;border-radius:7px;background:#ffd565;color:#342331;font:inherit;font-weight:650;cursor:pointer}
+#arcade-close{float:right;line-height:1!important}#game-menu:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#game-menu button{min-height:65px;box-shadow:2px 3px #533849}#game-menu button:first-child{grid-column:1/-1;background:#e99c69}
+#game-stage,#game-result{text-align:center}#game-stage p{font-size:14px;line-height:1.7}#game-stage button:disabled{cursor:default}
+.game-face{font-size:76px;color:#912e4b;line-height:1.3}.game-wheel{width:180px;height:180px;margin:12px auto;border-radius:50%;border:5px solid #573641;position:relative;background:repeating-conic-gradient(from -30deg,#ffc769 0 60deg,#f39870 60deg 120deg);transition:transform 1s cubic-bezier(.2,.7,.15,1)}
+.game-wheel span{position:absolute;left:calc(50% - 34px);top:calc(50% - 9px);width:68px;font-weight:bold;font-size:13px}
+.game-cards{display:flex;gap:6px;justify-content:center}.game-cards button{min-height:85px;flex:1;background:#64374f!important;color:#ffe7a0!important;padding:4px!important}
+#game-result:not(:empty){margin:15px 0;padding:12px;background:#fff9e8;border-radius:6px}#game-result a{display:block;margin-top:6px;color:#96344c}#game-back{margin-top:15px}
+@media(prefers-reduced-motion:reduce){.game-wheel{transition:none}}
