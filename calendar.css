@@ -81,3 +81,11 @@
 .game-cards{display:flex;gap:6px;justify-content:center}.game-cards button{min-height:85px;flex:1;background:#64374f!important;color:#ffe7a0!important;padding:4px!important}
 #game-result:not(:empty){margin:15px 0;padding:12px;background:#fff9e8;border-radius:6px}#game-result a{display:block;margin-top:6px;color:#96344c}#game-back{margin-top:15px}
 @media(prefers-reduced-motion:reduce){.game-wheel{transition:none}}
+#add-source{scroll-margin-top:85px;background:#fff9f7;border:1px solid #eadedf;border-radius:16px;padding:16px;margin:16px 0}
+#add-source h2{margin:0 0 12px;font-size:20px}
+#add-source form{margin:12px 0}
+#add-source form div{display:flex;gap:6px;margin:4px 0}
+#add-source input:not([type=file]){flex:1;min-width:0;padding:10px;border:1px solid #d8cacf;border-radius:8px;font-size:16px}
+#add-source button{border:0;background:#912c48;color:white;border-radius:8px;padding:8px 12px;cursor:pointer}
+#add-source small,#add-source details{font-size:13px;color:#63474f}
+#saved-sources{padding-left:20px}#saved-sources a{color:#952f4c;text-decoration:underline}#source-status:empty{display:none}
