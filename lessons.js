@@ -1,0 +1,69 @@
+(() => {
+  const list = document.querySelector('#lessons');
+  const notice = document.querySelector('#notice');
+  const upload = document.querySelector('#upload');
+  const first = {id:'first',file:'线下课程录像'};
+  const urls = [];
+  let db;
+  function store(record) {
+    return new Promise((resolve,reject) => {
+      const tx = db.transaction('lessons','readwrite');
+      tx.objectStore('lessons').put(record);
+      tx.oncomplete = resolve;
+      tx.onabort = () => reject(tx.error);
+    });
+  }
+  function show(record) {
+    const article = document.querySelector('#lesson').content.firstElementChild.cloneNode(true);
+    const form = article.querySelector('form');
+    const title = article.querySelector('h2');
+    title.textContent = record.course || record.file;
+    const url = record.blob ? URL.createObjectURL(record.blob) : 'lessons/first-class.mp4';
+    if (record.blob) urls.push(url);
+    article.querySelector('video').src = url;
+    for (const input of form.querySelectorAll('[name]')) input.value = record[input.name] || '';
+    bindLessonChat(form);
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const updated = {...record,...Object.fromEntries(new FormData(form))};
+      try {
+        await store(updated);
+        Object.assign(record,updated);
+        title.textContent = record.course || record.file;
+        form.querySelector('output').textContent = '已保存在本机';
+      } catch { form.querySelector('output').textContent = '保存失败，请检查浏览器存储空间。'; }
+    };
+    list.prepend(article);
+  }
+  upload.disabled = true;
+  function unavailable() {
+    if (location.protocol === 'file:' && !list.children.length) show(first);
+    notice.textContent = '当前浏览器无法读取本地课程存储。';
+  }
+  try {
+    const request = indexedDB.open('dance-library-lessons',1);
+    request.onupgradeneeded = () => request.result.createObjectStore('lessons',{keyPath:'id'});
+    request.onerror = unavailable;
+    request.onsuccess = () => {
+      db = request.result;
+      const read = db.transaction('lessons').objectStore('lessons').getAll();
+      read.onerror = unavailable;
+      read.onsuccess = () => {
+        if (location.protocol === 'file:' && !read.result.some(r => r.id === first.id)) show(first);
+        read.result.forEach(show);
+        upload.disabled = false;
+      };
+    };
+  } catch { unavailable(); }
+  upload.onchange = async () => {
+    const file = upload.files[0];
+    if (!file) return;
+    const now = new Date();
+    const localTime = new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
+    const record = {id:crypto.randomUUID(),file:file.name,blob:file,uploaded:localTime};
+    try { await store(record); show(record); notice.textContent = '视频已保存在本机。'; }
+    catch { notice.textContent = '视频保存失败，请检查浏览器存储空间。'; }
+    upload.value = '';
+  };
+  window.addEventListener('unload', () => urls.forEach(url => URL.revokeObjectURL(url)));
+})();
