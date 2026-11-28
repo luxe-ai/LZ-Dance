@@ -9,7 +9,7 @@
     return new Promise((resolve,reject) => {
       const tx = db.transaction('lessons','readwrite');
       tx.objectStore('lessons').put(record);
-      tx.oncomplete = resolve;
+      tx.oncomplete = () => { try { localStorage.setItem('dance-library:lessons-revision',crypto.randomUUID()); } catch {} resolve(); };
       tx.onabort = () => reject(tx.error);
     });
   }
@@ -33,6 +33,7 @@
         form.querySelector('output').textContent = '已保存在本机';
       } catch { form.querySelector('output').textContent = '保存失败，请检查浏览器存储空间。'; }
     };
+    article.id = 'lesson-' + record.id;
     list.prepend(article);
   }
   upload.disabled = true;
@@ -52,6 +53,7 @@
         if (location.protocol === 'file:' && !read.result.some(r => r.id === first.id)) show(first);
         read.result.forEach(show);
         upload.disabled = false;
+        document.getElementById(location.hash.slice(1))?.scrollIntoView();
       };
     };
   } catch { unavailable(); }

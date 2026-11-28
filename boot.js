@@ -85,6 +85,39 @@
     });
     if(rows) display(validate(rows));
   } catch {owner.textContent='浏览器无法访问本机收藏存储。';}
+  const revisionKey = 'dance-library:lessons-revision';
+  const reloadOnChange = event => { if(event.key === revisionKey) location.reload(); };
+  window.addEventListener('storage',reloadOnChange);
+  window.addEventListener('pageshow',event => { if(event.persisted) location.reload(); });
+  try {
+    const courses = await new Promise((resolve,reject) => {
+      const req=indexedDB.open('dance-library-lessons',1);
+      req.onupgradeneeded=()=>req.result.createObjectStore('lessons',{keyPath:'id'});
+      req.onerror=()=>reject(req.error);
+      req.onsuccess=()=>{
+        const db=req.result;
+        const read=db.transaction('lessons').objectStore('lessons').getAll();
+        read.onsuccess=()=>{db.close();resolve(read.result);};
+        read.onerror=()=>{db.close();reject(read.error);};
+      };
+    });
+    for(const course of courses.filter(c=>c.blob)) {
+      const title=course.course || course.file || '课堂录像';
+      const card=element('a','note');
+      card.href='lessons.html#lesson-'+encodeURIComponent(course.id);
+      card.dataset.lessonId=course.id;
+      card.dataset.topics=course.points || '';
+      const cover=element('div','visual lettering');
+      cover.style.setProperty('--h','165');
+      cover.append(element('small','','线下课程'),element('strong','',title));
+      const meta=element('div','meta');
+      meta.append(element('span','name',course.teacher || '老师待补充'));
+      card.append(cover,element('div','title',title),meta);
+      feed.append(card);
+    }
+    const count=courses.filter(c=>c.blob).length;
+    if(count) owner.textContent=(feed.children.length===count?'':owner.textContent+'　')+'线下课程 '+count+' 条';
+  } catch { owner.append(' · 本机课程读取失败'); }
   for(const name of ['library','scratch','games','calendar']) {
     await new Promise((resolve,reject) => {
       const s=document.createElement('script');s.src=name+'.js';s.onload=resolve;s.onerror=reject;document.body.append(s);
