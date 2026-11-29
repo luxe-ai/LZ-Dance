@@ -1,7 +1,7 @@
 const account = (() => {
-  const api='https://fxsnyktfjcjfuwswckce.supabase.co';
-  const publishable='sb_publishable_sNby-e2QHN7i4k37kTX7KQ_2RIWwoGE';
-  const sessionKey='practice-email-session';
+  const api='https://ramduhpkefusygaxewnd.supabase.co';
+  const publishable='sb_publishable_WyF7sb7xYWx51pEpNh0ifA_2yr5IFzz';
+  const sessionKey='practice-email-session-ramduhpkefusygaxewnd';
   let session=JSON.parse(localStorage.getItem(sessionKey)||'null');
   const uid=()=>session?.user.id || '';
   const scoped=(name,id=uid())=>id ? name+'@'+id : name;
