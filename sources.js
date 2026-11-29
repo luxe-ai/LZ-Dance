@@ -1,46 +1,47 @@
 (() => {
   const get = id => document.getElementById(id);
-  const key = 'dance-library:collection-sources';
-  function xhs(text) {
-    const link = text.match(/https?:\/\/[^\s<>「」【】（）。，！]+/i)?.[0]?.replace(/[.,)!]+$/, '');
-    if (!link) throw Error('请粘贴含完整网址的小红书分享文字。');
-    const url = new URL(link);
-    if (!['xiaohongshu.com','www.xiaohongshu.com','xhslink.com','www.xhslink.com'].includes(url.hostname) || url.username || url.password || url.port || url.pathname === '/') {
-      throw Error('请使用小红书或 xhslink.com 的分享链接。');
-    }
-    url.protocol = 'https:';
-    const board = /\/board\/[^/]+\/?$/.test(url.pathname);
-    const note = /\/(?:explore|discovery\/item)\/[^/]+|\/board\/[^/]+\/[^/]+/.test(url.pathname);
-    return {href:url.href,title:board?'小红书收藏夹':note?'小红书笔记':'小红书分享',id:url.origin+url.pathname, note};
+  const digest = text => crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  async function unpack(path, rawKey, missing) {
+    const response = await fetch(path);
+    if (!response.ok) throw Error(response.status === 404 ? missing : '清单读取失败，请稍后重试。');
+    const packet = new Uint8Array(await response.arrayBuffer());
+    const key = await crypto.subtle.importKey('raw', rawKey, 'AES-GCM', false, ['decrypt']);
+    const clear = await crypto.subtle.decrypt({name:'AES-GCM', iv:packet.slice(0,12)}, key, packet.slice(12));
+    return JSON.parse(new TextDecoder().decode(clear));
   }
-  function douyin(text) {
-    const user = text.trim().replace(/^(?:抖音号\s*[:：]\s*|@)/,'').trim();
-    if (!user || user.length>60 || /https?:|[\r\n]/i.test(user)) throw Error('请填写抖音用户名或抖音号。');
-    return {id:'dy:'+user,href:'https://www.douyin.com/search/'+encodeURIComponent(user)+'?type=user',title:'在抖音查找 @'+user};
+  async function board(text) {
+    const link = text.match(/https?:\/\/[^\s<>「」【】（）。，！]+/i)?.[0];
+    const url = link && new URL(link);
+    const id = url && /^(?:www\.)?xiaohongshu\.com$/.test(url.hostname) && /^\/board\/([a-f0-9]{24})(?:\/|$)/i.exec(url.pathname)?.[1].toLowerCase();
+    if (!id) throw Error('请粘贴含 /board/ 的小红书收藏夹完整链接。短链接也可以改用下方的作品清单导入。');
+    const hash = Array.from(new Uint8Array(await digest('board-path/'+id)), b=>b.toString(16).padStart(2,'0')).join('');
+    return unpack('./boards/'+hash+'.bin', await digest('xhs-board-import/v1/'+id), '这个收藏夹暂时没有可导入的作品清单。请在下方选择作品备份文件。');
   }
-  function read() { return JSON.parse(account.storage.getItem(key)||'[]'); }
-  function render(items) {
-    const list=get('saved-sources'); list.replaceChildren();
-    for(const item of items) {
-      const li=document.createElement('li'),a=document.createElement('a');
-      a.textContent=item.title; a.href=item.href; a.target='_blank'; a.rel='noopener noreferrer';
-      li.append(a);list.append(li);
-    }
+  async function douyin(text) {
+    let url;
+    try {url = new URL(text);} catch {}
+    const token = url && new URLSearchParams(url.hash.slice(1)).get('unlock');
+    if (!token || !/^[\w-]{43}=?$/.test(token)) throw Error('仅凭抖音号无法读取公开收藏里的作品。请粘贴练舞库解锁链接，或在下方导入作品备份。');
+    const key = Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')), c=>c.charCodeAt(0));
+    const rows = await unpack('./collection.lock', key, '没有找到分享清单。');
+    return rows.filter(row=>new URL(row.url).hostname==='www.douyin.com');
   }
-  function bind(form,input,parse) {
-    get(form).onsubmit=e=>{
-      e.preventDefault();
+  function bind(formId,inputId,read) {
+    get(formId).onsubmit = async event=>{
+      event.preventDefault();
+      const button = get(formId).querySelector('button'), status = get('source-status');
+      button.disabled = true;
+      status.textContent = '正在读取作品…';
       try {
-        const item=parse(get(input).value),items=read();
-        const found=items.findIndex(row=>row.id===item.id);
-        if(found<0) items.unshift(item); else items[found]=item;
-        account.storage.setItem(key,JSON.stringify(items)); render(items);
-        get(input).value='';
-        get('source-status').textContent=form==='dy-source'?'已保存账号。点下方链接搜索该用户，再进入主页查看公开收藏。':'已保存分享入口，点下方链接可在小红书查看。';
-      } catch(error) {get('source-status').textContent=error.name==='Error'?error.message:'保存失败，请检查链接和浏览器存储权限。';}
+        const rows = await read(get(inputId).value.trim());
+        if (!rows.length) throw Error('清单里没有可导入的作品。');
+        if (!window.importPracticeRows) throw Error('练习库尚未就绪，请稍后重试。');
+        await window.importPracticeRows(rows);
+      } catch(error) {
+        status.textContent = error.name==='Error' ? error.message : '未能读取作品，请检查链接或备份文件后重试。';
+      } finally {button.disabled=false;}
     };
   }
-  bind('xhs-source','xhs-share',xhs);
+  bind('xhs-source','xhs-share',board);
   bind('dy-source','dy-account',douyin);
-  try {render(read());} catch {get('source-status').textContent='浏览器无法读取已保存的来源。';}
 })();

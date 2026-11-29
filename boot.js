@@ -46,19 +46,25 @@
       };
       return new Promise((resolve,reject) => {
         const tx=db.transaction('imports','readwrite');
-        const store=tx.objectStore('imports'), get=store.get('collection');
+        let added=0; const store=tx.objectStore('imports'), get=store.get('collection');
         get.onsuccess=()=>{
           const rows=new Map((get.result||[]).map(row=>[identity(row),row]));
           for (const row of incoming) {
             const id=identity(row), prior=rows.get(id);
-            rows.set(id,{...prior,...row,cover:row.cover || prior?.cover || ''});
+            if(!prior) added++; rows.set(id,{...prior,...row,cover:row.cover || prior?.cover || ''});
           }
           store.put([...rows.values()],'collection');
         };
-        tx.oncomplete=resolve; tx.onabort=()=>reject(tx.error);
+        tx.oncomplete=()=>resolve(added); tx.onabort=()=>reject(tx.error);
       });
     }
-    const unlock=new URLSearchParams(location.hash.slice(1)).get('unlock');
+    window.importPracticeRows=async rows=>{
+      const added=await merge(rows);
+      let sync='';
+      try{await account.pushWorks(rows);}catch{sync='；账号同步待重试';}
+      sessionStorage.setItem('practice-import-result','已读取 '+rows.length+' 条作品，新增 '+added+' 条，已有 '+(rows.length-added)+' 条'+sync+'。');
+      location.hash='notes';location.reload();
+    };    const unlock=new URLSearchParams(location.hash.slice(1)).get('unlock');
     if(unlock) {
       try {
         const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
@@ -76,7 +82,7 @@
       const file=fileInput.files[0]; if (!file) return;
       try {
         const rows=validate(JSON.parse(await file.text()));
-        await merge(rows); await account.pushWorks(rows); location.reload();
+        await window.importPracticeRows(rows);
       } catch { owner.textContent='请选择练舞库导出的收藏 JSON 文件。'; }
       fileInput.value='';
     };
@@ -86,6 +92,8 @@
     });
     if(rows) display(validate(rows));
   } catch {owner.textContent='浏览器无法访问本机收藏存储。';}
+  const summary=sessionStorage.getItem('practice-import-result');
+  if(summary){const box=document.querySelector('#import-result');box.textContent=summary;box.hidden=false;sessionStorage.removeItem('practice-import-result');document.querySelector('#notes').scrollIntoView();}
   const revisionKey = 'dance-library:lessons-revision';
   const reloadOnChange = event => { if(event.key === revisionKey) location.reload(); };
   window.addEventListener('storage',reloadOnChange);
