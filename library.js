@@ -10,7 +10,7 @@ document.querySelector('.search').lastChild.replaceWith(search);
 const filters = document.createElement('div');
 filters.className = 'filters';
 document.querySelector('.feed').before(filters);
-const topicRules = [
+const topicRules = [['元素',/元素/],
   ['Hip-hop', /hip[ -]?hop|黑怕/i], ['Freestyle', /free[ -]?style|即兴/i], ['Isolation', /isolation|身体分离/i], ['叠加', /叠加/], ['抖舞', /抖舞/],
   ['基础', /基础|基本功/], ['编舞', /编舞/], ['手臂', /手臂/], ['滑步', /滑步/],
   ['Wave', /wave/i], ['律动', /律动|bounce|groove/i], ['脚步', /脚步|kick step|滑步/i],
@@ -21,7 +21,7 @@ const keyPrefix = 'dance-library:done:';
 const entries = cards.map(card => {
   const title = card.querySelector('.title').textContent;
   const detail = card.dataset.topics || '';
-  const platform = card.dataset.demo ? '范例' : card.dataset.lessonId ? '线下课程' : card.classList.contains('dy') ? '抖音' : '小红书';
+  const platform = card.dataset.lessonId ? '线下课程' : card.classList.contains('dy') ? '抖音' : '小红书';
   const tags = topicRules.filter(([, rule]) => rule.test(title + detail)).map(([tag]) => tag);
   if (!tags.length) tags.push('待分类');
   tags.forEach(tag => choices.add(tag));

@@ -120,18 +120,10 @@
     if(count) owner.textContent=(feed.children.length===count?'':owner.textContent+'　')+'线下课程 '+count+' 条';
   } catch { owner.append(' · 本机课程读取失败'); }
   if(!feed.children.length) {
-    owner.textContent='范例练习 · 点卡片查看练法';
-    for(const [n, title, tip] of [
-      [1,'律动 · 八拍重心切换','前四拍左右移重心，后四拍加入屈膝回弹。'],
-      [2,'Freestyle · 手臂变化','保持同一个脚步，每八拍换一种手臂路线。'],
-      [3,'Routine · 脚步串联','选两个熟悉的脚步，各跳四拍，再连成八拍。']
-    ]) {
-      const a=element('a','note'); a.href='examples.html#move-'+n; a.dataset.demo=n;
-      const cover=element('div','visual lettering'); cover.style.setProperty('--h',String(n*70));
-      cover.append(element('small','','范例练习'),element('strong','',title),element('small','',tip));
-      const meta=element('div','meta'); meta.append(element('span','name','练舞库'));
-      a.append(cover,element('div','title',title),meta); feed.append(a);
-    }
+    const examples = [{"url":"https://www.xiaohongshu.com/explore/6ad0a21f000000001303c8a8","cover":"example-6ad0a21f000000001303c8a8.jpg","author":"Mr.water","title":"你freestyle的时候手臂还是没有什么动作吗","topic":"Freestyle"},{"url":"https://www.xiaohongshu.com/explore/698da794000000001a023fb5","cover":"example-698da794000000001a023fb5.jpg","author":"Yki（舞蹈跟练版）","title":"手臂wave质感练习","topic":"元素"},{"url":"https://www.xiaohongshu.com/explore/695d2ca100000000210333e1","cover":"example-695d2ca100000000210333e1.jpg","author":"MKkk","title":"hiphop基本功｜重心变化练习","topic":"基本功"}];
+    display(examples.map(row=>({...row,topics:row.topic})));
+    [...feed.children].forEach((card,i)=>{card.dataset.demo=new URL(examples[i].url).pathname.split('/').pop();});
+    owner.textContent='小红书收藏范例 · Freestyle、元素、基本功';
   }
   for(const name of ['library','scratch','games','calendar']) {
     await new Promise((resolve,reject) => {
