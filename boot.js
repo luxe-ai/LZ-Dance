@@ -1,5 +1,32 @@
 (async () => {
-  await account.ready;
+  const exampleImages=new Set(['6ad0a21f000000001303c8a8','698da794000000001a023fb5','695d2ca100000000210333e1']);
+  const packs=new Map();
+  async function readCovers(board){
+    const hash=s=>crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
+    const path=Array.from(new Uint8Array(await hash('board-path/'+board)),b=>b.toString(16).padStart(2,'0')).join('');
+    const url=new URL('./boards/'+path+'-covers.bin',location.href);
+    const cache=await window.caches?.open('practice-covers-v1').catch(()=>null);
+    const cached=await cache?.match(url),response=cached||await fetch(url);
+    if(!response.ok)throw Error('cover pack unavailable');
+    const copy=!cached && cache ? response.clone() : null;
+    const bytes=new Uint8Array(await response.arrayBuffer());
+    const key=await crypto.subtle.importKey('raw',await hash('board-covers/v1/'+board),'AES-GCM',false,['decrypt']);
+    const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
+    const images=JSON.parse(new TextDecoder().decode(data));
+    if(copy)await cache.put(url,copy).catch(()=>{});
+    return images;
+  }
+  function restoreCover(visual,url){
+    const parsed=new URL(url),[,type,board,id]=parsed.pathname.split('/');
+    if(parsed.hostname!=='www.xiaohongshu.com'||type!=='board'||!id)return;
+    function show(src){
+      const img=document.createElement('img');img.alt='作品原封面';img.loading='lazy';img.src=src;
+      visual.classList.remove('lettering');visual.replaceChildren(img);
+    }
+    if(exampleImages.has(id)){show('example-'+id+'.jpg');return;}
+    if(!packs.has(board))packs.set(board,readCovers(board).catch(()=>({})));
+    packs.get(board).then(images=>{if(images[id])show('data:image/webp;base64,'+images[id]);});
+  }
   const owner = document.querySelector('.owner');
   const feed = document.querySelector('.feed');
   const fileInput = document.querySelector('#collection-file');
@@ -27,6 +54,7 @@
         visual.classList.add('lettering'); visual.style.setProperty('--h',String(row.title.length*13%360));
         visual.append(element('strong','',row.title),element('small','',row.author),element('small','',String(row.topics||'').split(' ').slice(0,2).join(' ')));
       }
+      if(!row.cover)restoreCover(visual,row.url);
       const meta=element('div','meta'); meta.append(element('span','name',row.author),element('span','likes',row.likes));
       a.append(visual,element('div','title',row.title),meta); feed.append(a);
     }
@@ -127,6 +155,13 @@
     const count=courses.length;
     if(count) owner.textContent=(feed.children.length===count?'':owner.textContent+'　')+'线下课程 '+count+' 条';
   } catch { owner.append(' · 本机课程读取失败'); }
+  const hasLocalContent=!!feed.children.length;
+  account.ready.then(changed=>{
+    if(!changed)return;
+    if(!hasLocalContent){location.reload();return;}
+    const button=element('button','completion','显示账号更新的练习记录');
+    button.onclick=()=>location.reload();owner.append(button);
+  });
   if(!feed.children.length) {
     const examples = [{"url":"https://www.xiaohongshu.com/explore/6ad0a21f000000001303c8a8","cover":"example-6ad0a21f000000001303c8a8.jpg","author":"Mr.water","title":"你freestyle的时候手臂还是没有什么动作吗","topic":"Freestyle"},{"url":"https://www.xiaohongshu.com/explore/698da794000000001a023fb5","cover":"example-698da794000000001a023fb5.jpg","author":"Yki（舞蹈跟练版）","title":"手臂wave质感练习","topic":"元素"},{"url":"https://www.xiaohongshu.com/explore/695d2ca100000000210333e1","cover":"example-695d2ca100000000210333e1.jpg","author":"MKkk","title":"hiphop基本功｜重心变化练习","topic":"基本功"}];
     display(examples.map(row=>({...row,topics:row.topic})));

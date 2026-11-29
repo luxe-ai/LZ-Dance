@@ -82,16 +82,21 @@ const account = (() => {
       const page=await call('/rest/v1/dance_records?select=kind,id,payload&order=kind,id&limit=500&offset='+offset,'GET',undefined,true);
       all.push(...page);if(page.length<500)break;
     }
+    let changed=false;
     const works=new Map(((await access('work',uid(),s=>s.get('collection')))||[]).map(r=>[workId(r),r]));
     for(const {kind,id,payload} of all){
-      if(kind==='work')works.set(id,{...payload,cover:works.get(id)?.cover||''});
-      if(kind==='state'&&stateAllowed(id)){const k=scoped(id);if(payload.value===null)localStorage.removeItem(k);else localStorage.setItem(k,payload.value);}
+      if(kind==='work'){
+        const prior=works.get(id), next={...payload,cover:prior?.cover||''};
+        if(!prior || Object.keys(next).some(k=>prior[k]!==next[k])){works.set(id,next);changed=true;}
+      }
+      if(kind==='state'&&stateAllowed(id)){const k=scoped(id);if(localStorage.getItem(k)!==payload.value)changed=true;if(payload.value===null)localStorage.removeItem(k);else localStorage.setItem(k,payload.value);}
       if(kind==='course'){
         const local=await access('course',uid(),s=>s.get(id));
-        await access('course',uid(),s=>s.put({...local,...meta(payload),id}),true);
+        if(!local || Object.entries(meta(payload)).some(([k,v])=>local[k]!==v)){changed=true;await access('course',uid(),s=>s.put({...local,...meta(payload),id}),true);}
       }
     }
-    if(works.size)await access('work',uid(),s=>s.put([...works.values()],'collection'),true);
+    if(changed && works.size)await access('work',uid(),s=>s.put([...works.values()],'collection'),true);
+    return changed;
   }
   async function mergePrompt(){
     const works=await access('work','',s=>s.get('collection'))||[],courses=await access('course','',s=>s.getAll());
