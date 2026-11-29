@@ -62,7 +62,7 @@
       const added=await merge(rows);
       let sync='';
       try{await account.pushWorks(rows);}catch{sync='；账号同步待重试';}
-      sessionStorage.setItem('practice-import-result','已读取 '+rows.length+' 条作品，新增 '+added+' 条，已有 '+(rows.length-added)+' 条'+sync+'。');
+      sessionStorage.setItem('practice-import-result','导入完成！共读取 '+rows.length+' 条作品，新增 '+added+' 条，已有 '+(rows.length-added)+' 条'+sync+'。');
       location.hash='notes';location.reload();
     };    const unlock=new URLSearchParams(location.hash.slice(1)).get('unlock');
     if(unlock) {
@@ -93,7 +93,7 @@
     if(rows) display(validate(rows));
   } catch {owner.textContent='浏览器无法访问本机收藏存储。';}
   const summary=sessionStorage.getItem('practice-import-result');
-  if(summary){const box=document.querySelector('#import-result');box.textContent=summary;box.hidden=false;sessionStorage.removeItem('practice-import-result');document.querySelector('#notes').scrollIntoView();}
+  if(summary){const box=document.querySelector('#import-result');box.textContent=summary;box.hidden=false;box.focus({preventScroll:true});sessionStorage.removeItem('practice-import-result');document.querySelector('#notes').scrollIntoView();}
   const revisionKey = 'dance-library:lessons-revision';
   const reloadOnChange = event => { if(event.key === revisionKey) location.reload(); };
   window.addEventListener('storage',reloadOnChange);

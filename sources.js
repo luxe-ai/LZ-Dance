@@ -30,16 +30,22 @@
     get(formId).onsubmit = async event=>{
       event.preventDefault();
       const button = get(formId).querySelector('button'), status = get('source-status');
-      button.disabled = true;
-      status.textContent = '正在读取作品…';
+      const buttons = [...document.querySelectorAll('#add-source form button')], label = button.textContent;
+      buttons.forEach(b=>b.disabled=true);
+      button.textContent = '读取中…';
+      status.dataset.state = 'busy';
+      status.textContent = '正在读取收藏夹里的作品…';
       try {
         const rows = await read(get(inputId).value.trim());
         if (!rows.length) throw Error('清单里没有可导入的作品。');
         if (!window.importPracticeRows) throw Error('练习库尚未就绪，请稍后重试。');
+        button.textContent = '正在导入…';
+        status.textContent = '读取完成，共 '+rows.length+' 条。正在加入练习内容…';
         await window.importPracticeRows(rows);
       } catch(error) {
+        status.dataset.state = 'error';
         status.textContent = error.name==='Error' ? error.message : '未能读取作品，请检查链接或备份文件后重试。';
-      } finally {button.disabled=false;}
+      } finally {button.textContent=label;buttons.forEach(b=>b.disabled=false);}
     };
   }
   bind('xhs-source','xhs-share',board);
