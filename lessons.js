@@ -6,6 +6,20 @@
   const first = {id:'first',file:'线下课程录像'};
   const urls = [];
   let db;
+  const sizes = new Map();
+  async function updateUsage(){
+    const total=[...sizes.values()].reduce((sum,n)=>sum+n,0);
+    const el=document.querySelector('#video-usage');
+    const summary='本机视频 '+sizes.size+' 个，共 '+(total/1e6).toFixed(1)+' MB';
+    el.textContent=summary;
+    try{
+      const estimate=await navigator.storage.estimate();
+      if(el.textContent===summary && Number.isFinite(estimate.quota) && Number.isFinite(estimate.usage)){
+        const free=Math.max(0,estimate.quota-estimate.usage);
+        el.textContent=summary+' · 此网站预计还可用 '+(free/1e9).toFixed(2)+' GB';
+      }
+    }catch{}
+  }
   function store(record) {
     return new Promise((resolve,reject) => {
       const tx = db.transaction('lessons','readwrite');
@@ -20,7 +34,7 @@
     const title = article.querySelector('h2');
     title.textContent = record.course || record.file;
     const url = record.blob ? URL.createObjectURL(record.blob) : 'lessons/first-class.mp4';
-    if (record.blob) urls.push(url);
+    if (record.blob) {urls.push(url);sizes.set(record.id,record.blob.size);}
     const video=article.querySelector('video');
     if(record.blob || location.protocol==='file:') video.src=url;
     else {
@@ -34,7 +48,7 @@
         try{
           await store({...record,blob:file});record.blob=file;
           const local=URL.createObjectURL(file);urls.push(local);
-          video.src=local;video.hidden=false;label.remove();
+          video.src=local;video.hidden=false;label.remove();sizes.set(record.id,file.size);updateUsage();
         }catch{notice.textContent='视频保存失败，请检查本机存储空间。';}
       };
     }
@@ -68,7 +82,7 @@
       read.onerror = unavailable;
       read.onsuccess = () => {
         if (location.protocol === 'file:' && !read.result.some(r => r.id === first.id)) show(first);
-        read.result.forEach(show);
+        read.result.forEach(show);updateUsage();
         upload.disabled = false;
         document.getElementById(location.hash.slice(1))?.scrollIntoView();
       };
@@ -80,7 +94,7 @@
     const now = new Date();
     const localTime = new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
     const record = {id:crypto.randomUUID(),file:file.name,blob:file,uploaded:localTime};
-    try { await store(record); show(record); notice.textContent = '视频已保存在本机。'; }
+    try { await store(record); show(record);updateUsage(); notice.textContent = '视频已保存在本机。'; }
     catch { notice.textContent = '视频保存失败，请检查浏览器存储空间。'; }
     upload.value = '';
   };
