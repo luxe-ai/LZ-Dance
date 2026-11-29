@@ -2,7 +2,7 @@
   const get = id => document.getElementById(id);
   const digest = text => crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   async function unpack(path, rawKey, missing) {
-    const response = await fetch(path);
+    const response = await fetch(path,{cache:"no-store"});
     if (!response.ok) throw Error(response.status === 404 ? missing : '清单读取失败，请稍后重试。');
     const packet = new Uint8Array(await response.arrayBuffer());
     const key = await crypto.subtle.importKey('raw', rawKey, 'AES-GCM', false, ['decrypt']);
@@ -48,6 +48,20 @@
       } finally {button.textContent=label;buttons.forEach(b=>b.disabled=false);}
     };
   }
+  const refresh=get('refresh-board');
+  refresh.onclick=async()=>{
+    const boards=window.practiceBoards||[];
+    if(!boards.length){get('import-account').click();return;}
+    const status=get('import-result');
+    refresh.disabled=true;refresh.textContent='检查中…';status.hidden=false;
+    status.textContent='正在检查已发布的小红书收藏夹清单…';
+    try{
+      const rows=[];
+      for(const link of boards)rows.push(...await board(link));
+      await window.importPracticeRows(rows,true);
+    }catch{status.textContent='更新失败。已保存的练习仍在，可稍后重试。';}
+    finally{refresh.disabled=false;refresh.textContent='更新收藏夹';}
+  };
   bind('xhs-source','xhs-share',board);
   bind('dy-source','dy-account',douyin);
 })();

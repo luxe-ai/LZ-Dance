@@ -81,16 +81,17 @@
             const id=identity(row), prior=rows.get(id);
             if(!prior) added++; rows.set(id,{...prior,...row,cover:row.cover || prior?.cover || ''});
           }
-          store.put([...rows.values()],'collection');
+          const ordered=new Set([...incoming.map(identity),...rows.keys()]);
+          store.put([...ordered].map(id=>rows.get(id)),'collection');
         };
         tx.oncomplete=()=>resolve(added); tx.onabort=()=>reject(tx.error);
       });
     }
-    window.importPracticeRows=async rows=>{
+    window.importPracticeRows=async (rows,update=false)=>{
       const added=await merge(rows);
       let sync='';
       try{await account.pushWorks(rows);}catch{sync='；账号同步待重试';}
-      sessionStorage.setItem('practice-import-result','导入完成！共读取 '+rows.length+' 条作品，新增 '+added+' 条，已有 '+(rows.length-added)+' 条'+sync+'。');
+      sessionStorage.setItem('practice-import-result',(update?'收藏夹清单更新完成（核对日期 '+(rows.find(r=>r.checkedDate)?.checkedDate||'未知')+'）。共读取 ':'导入完成！共读取 ')+rows.length+' 条作品，新增 '+added+' 条，已有 '+(rows.length-added)+' 条'+sync+'。');
       location.hash='notes';location.reload();
     };    const unlock=new URLSearchParams(location.hash.slice(1)).get('unlock');
     if(unlock) {
@@ -119,6 +120,8 @@
       req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error);
     });
     if(rows) display(validate(rows));
+    window.practiceBoards=[...new Set((rows||[]).map(row=>row.url.match(/^https:\/\/www\.xiaohongshu\.com\/board\/[a-f0-9]{24}/i)?.[0]).filter(Boolean))];
+    document.getElementById('refresh-board').disabled=false;
   } catch {owner.textContent='浏览器无法访问本机收藏存储。';}
   const summary=sessionStorage.getItem('practice-import-result');
   if(summary){const box=document.querySelector('#import-result');box.textContent=summary;box.hidden=false;box.focus({preventScroll:true});sessionStorage.removeItem('practice-import-result');document.querySelector('#notes').scrollIntoView();}

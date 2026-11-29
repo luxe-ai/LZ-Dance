@@ -39,7 +39,7 @@ main{width:min(1220px,calc(100% - 72px));margin:auto;padding:35px 0 60px}.crumb{
 <form id="dy-source"><label for="dy-account">抖音用户名或抖音号</label><div><input id="dy-account" placeholder="抖音号或练舞库解锁链接" required aria-describedby="dy-help"><button>导入作品</button></div><small id="dy-help">抖音收藏夹必须设为公开。支持从已授权的练舞库分享清单或作品备份导入。</small></form>
 
 <details><summary>从本地备份导入作品和封面</summary><input id="collection-file" type="file" accept=".json,application/json"></details></section>
-<section id="notes"><div class="tabs"><h2>练习内容</h2><span class="sample" aria-live="polite">0 条</span></div>
+<section id="notes"><div class="tabs"><h2>练习内容</h2><button type="button" class="completion" id="refresh-board" disabled>更新收藏夹</button><span class="sample" aria-live="polite">0 条</span></div>
 <p id="import-result" role="status" tabindex="-1" hidden></p><div class="switches">
   <div role="group" aria-label="平台" id="platform"><button>全部平台</button><button>小红书</button><button>抖音</button><button>线下课程</button></div>
   <div role="group" aria-label="练习进度" id="progress"><button>全部进度</button><button>未练完</button><button>已练完</button></div>
@@ -114,4 +114,4 @@ main{width:min(1220px,calc(100% - 72px));margin:auto;padding:35px 0 60px}.crumb{
 <div class="practice-quick" role="group" aria-label="增加自主练舞时长"><span>自主练舞</span><button type="button" data-practice="15">+15 分钟</button><button type="button" data-practice="30">+30 分钟</button><button type="button" data-practice="60">+60 分钟</button></div>
 <div class="minutes"><label>上课（分钟）<input type="number" min="0" max="1440" step="1" required name="lesson"></label><label>自主练舞（分钟）<input type="number" min="0" max="1440" step="1" required name="practice"></label></div>
 <div class="day-actions"><button>保存时长</button><button type="button" id="day-rest">标记没练舞</button><button type="button" id="day-clear">清除记录</button></div><output id="day-status" aria-live="polite"></output></form>
-</dialog><script src="account.js?v=local-first1"></script><script src="sources.js?v=progress3"></script><script src="boot.js?v=covers1"></script></body></html>
+</dialog><script src="account.js?v=local-first1"></script><script src="sources.js?v=boardupdate1"></script><script src="boot.js?v=boardupdate1"></script></body></html>
