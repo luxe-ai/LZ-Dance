@@ -7,7 +7,7 @@
   const prefix = 'dance-library:calendar:';
   let selected;
   function read(date) {
-    try { return JSON.parse(localStorage.getItem(prefix + date)); }
+    try { return JSON.parse(account.storage.getItem(prefix + date)); }
     catch { return null; }
   }
   function render() {
@@ -90,8 +90,8 @@
   }
   function save(entry) {
     try {
-      if (entry) localStorage.setItem(prefix + selected, JSON.stringify(entry));
-      else localStorage.removeItem(prefix + selected);
+      if (entry) account.storage.setItem(prefix + selected, JSON.stringify(entry));
+      else account.storage.removeItem(prefix + selected);
     } catch { status.textContent = '浏览器无法保存这次修改。'; return; }
     render();
     status.textContent = entry ? '已保存' : '已清除记录';

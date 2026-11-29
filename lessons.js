@@ -1,4 +1,5 @@
-(() => {
+(async () => {
+  await account.ready;
   const list = document.querySelector('#lessons');
   const notice = document.querySelector('#notice');
   const upload = document.querySelector('#upload');
@@ -9,7 +10,7 @@
     return new Promise((resolve,reject) => {
       const tx = db.transaction('lessons','readwrite');
       tx.objectStore('lessons').put(record);
-      tx.oncomplete = () => { try { localStorage.setItem('dance-library:lessons-revision',crypto.randomUUID()); } catch {} resolve(); };
+      tx.oncomplete = () => { try { account.storage.setItem('dance-library:lessons-revision',crypto.randomUUID()); } catch {} account.pushCourse(record); resolve(); };
       tx.onabort = () => reject(tx.error);
     });
   }
@@ -20,7 +21,23 @@
     title.textContent = record.course || record.file;
     const url = record.blob ? URL.createObjectURL(record.blob) : 'lessons/first-class.mp4';
     if (record.blob) urls.push(url);
-    article.querySelector('video').src = url;
+    const video=article.querySelector('video');
+    if(record.blob || location.protocol==='file:') video.src=url;
+    else {
+      video.hidden=true;
+      const label=document.createElement('label');
+      label.textContent='课程资料已同步。在此设备选择对应视频：';
+      const input=document.createElement('input');
+      input.type='file';input.accept='video/*';label.append(input);video.after(label);
+      input.onchange=async()=>{
+        const file=input.files[0];if(!file)return;
+        try{
+          await store({...record,blob:file});record.blob=file;
+          const local=URL.createObjectURL(file);urls.push(local);
+          video.src=local;video.hidden=false;label.remove();
+        }catch{notice.textContent='视频保存失败，请检查本机存储空间。';}
+      };
+    }
     for (const input of form.querySelectorAll('[name]')) input.value = record[input.name] || '';
     bindLessonChat(form);
     form.onsubmit = async event => {
@@ -42,7 +59,7 @@
     notice.textContent = '当前浏览器无法读取本地课程存储。';
   }
   try {
-    const request = indexedDB.open('dance-library-lessons',1);
+    const request = indexedDB.open(account.db('dance-library-lessons'),1);
     request.onupgradeneeded = () => request.result.createObjectStore('lessons',{keyPath:'id'});
     request.onerror = unavailable;
     request.onsuccess = () => {

@@ -1,4 +1,5 @@
 (async () => {
+  await account.ready;
   const owner = document.querySelector('.owner');
   const feed = document.querySelector('.feed');
   const fileInput = document.querySelector('#collection-file');
@@ -33,7 +34,7 @@
   }
   try {
     const db = await new Promise((resolve,reject) => {
-      const req=indexedDB.open('dance-library-collection',1);
+      const req=indexedDB.open(account.db('dance-library-collection'),1);
       req.onupgradeneeded=()=>req.result.createObjectStore('imports');
       req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error);
     });
@@ -75,7 +76,7 @@
       const file=fileInput.files[0]; if (!file) return;
       try {
         const rows=validate(JSON.parse(await file.text()));
-        await merge(rows); location.reload();
+        await merge(rows); await account.pushWorks(rows); location.reload();
       } catch { owner.textContent='请选择练舞库导出的收藏 JSON 文件。'; }
       fileInput.value='';
     };
@@ -91,7 +92,7 @@
   window.addEventListener('pageshow',event => { if(event.persisted) location.reload(); });
   try {
     const courses = await new Promise((resolve,reject) => {
-      const req=indexedDB.open('dance-library-lessons',1);
+      const req=indexedDB.open(account.db('dance-library-lessons'),1);
       req.onupgradeneeded=()=>req.result.createObjectStore('lessons',{keyPath:'id'});
       req.onerror=()=>reject(req.error);
       req.onsuccess=()=>{
@@ -101,7 +102,7 @@
         read.onerror=()=>{db.close();reject(read.error);};
       };
     });
-    for(const course of courses.filter(c=>c.blob)) {
+    for(const course of courses) {
       const title=course.course || course.file || '课堂录像';
       const card=element('a','note');
       card.href='lessons.html#lesson-'+encodeURIComponent(course.id);
@@ -115,9 +116,23 @@
       card.append(cover,element('div','title',title),meta);
       feed.append(card);
     }
-    const count=courses.filter(c=>c.blob).length;
+    const count=courses.length;
     if(count) owner.textContent=(feed.children.length===count?'':owner.textContent+'　')+'线下课程 '+count+' 条';
   } catch { owner.append(' · 本机课程读取失败'); }
+  if(!feed.children.length) {
+    owner.textContent='范例练习 · 点卡片查看练法';
+    for(const [n, title, tip] of [
+      [1,'律动 · 八拍重心切换','前四拍左右移重心，后四拍加入屈膝回弹。'],
+      [2,'Freestyle · 手臂变化','保持同一个脚步，每八拍换一种手臂路线。'],
+      [3,'Routine · 脚步串联','选两个熟悉的脚步，各跳四拍，再连成八拍。']
+    ]) {
+      const a=element('a','note'); a.href='examples.html#move-'+n; a.dataset.demo=n;
+      const cover=element('div','visual lettering'); cover.style.setProperty('--h',String(n*70));
+      cover.append(element('small','','范例练习'),element('strong','',title),element('small','',tip));
+      const meta=element('div','meta'); meta.append(element('span','name','练舞库'));
+      a.append(cover,element('div','title',title),meta); feed.append(a);
+    }
+  }
   for(const name of ['library','scratch','games','calendar']) {
     await new Promise((resolve,reject) => {
       const s=document.createElement('script');s.src=name+'.js';s.onload=resolve;s.onerror=reject;document.body.append(s);

@@ -36,7 +36,7 @@
     }
   }
   function save() {
-    try { localStorage.setItem(key, JSON.stringify(ticket)); } catch {}
+    try { account.storage.setItem(key, JSON.stringify(ticket)); } catch {}
   }
   function issue() {
     const target = pick(options);
@@ -212,7 +212,7 @@
     announce();
   }
   document.querySelectorAll('#launch-scratch').forEach(button => button.onclick = () => {
-    try { ticket = JSON.parse(localStorage.getItem(key)) || ticket; } catch {}
+    try { ticket = JSON.parse(account.storage.getItem(key)) || ticket; } catch {}
     if (ticket?.day !== today()) issue();
     else if (ticket.words.length === 10) {
       const others = options.filter(word => word !== ticket.target);

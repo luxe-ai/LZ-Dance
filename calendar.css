@@ -89,3 +89,4 @@
 #add-source button{border:0;background:#912c48;color:white;border-radius:8px;padding:8px 12px;cursor:pointer}
 #add-source small,#add-source details{font-size:13px;color:#63474f}
 #saved-sources{padding-left:20px}#saved-sources a{color:#952f4c;text-decoration:underline}#source-status:empty{display:none}
+#add-source[hidden]{display:none!important}dialog form label:has(input[type=email]),dialog form label:has(input[type=password]){display:grid;margin:12px 0;gap:4px}dialog input[type=email],dialog input[type=password]{font-size:16px;padding:9px;width:100%}dialog:has(form input[type=email]) button{padding:8px 12px;margin:3px;background:#fbeced;color:#702139;border:1px solid #d8aab6;border-radius:8px;cursor:pointer}#import-account{cursor:pointer;white-space:nowrap}

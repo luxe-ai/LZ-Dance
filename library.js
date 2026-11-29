@@ -21,7 +21,7 @@ const keyPrefix = 'dance-library:done:';
 const entries = cards.map(card => {
   const title = card.querySelector('.title').textContent;
   const detail = card.dataset.topics || '';
-  const platform = card.dataset.lessonId ? '线下课程' : card.classList.contains('dy') ? '抖音' : '小红书';
+  const platform = card.dataset.demo ? '范例' : card.dataset.lessonId ? '线下课程' : card.classList.contains('dy') ? '抖音' : '小红书';
   const tags = topicRules.filter(([, rule]) => rule.test(title + detail)).map(([tag]) => tag);
   if (!tags.length) tags.push('待分类');
   tags.forEach(tag => choices.add(tag));
@@ -30,9 +30,9 @@ const entries = cards.map(card => {
   labels.textContent = [platform, ...tags].join(' · ');
   labels.title = detail ? '依据原笔记标题及话题 ' + detail : '依据笔记标题';
   card.querySelector('.meta').before(labels);
-  const key = platform + ':' + (card.dataset.lessonId || new URL(card.href).pathname.split('/').pop());
+  const key = platform + ':' + (card.dataset.demo || card.dataset.lessonId || new URL(card.href).pathname.split('/').pop());
   try {
-    if (localStorage.getItem(keyPrefix + key) === '1') completed.add(key);
+    if (account.storage.getItem(keyPrefix + key) === '1') completed.add(key);
   } catch { document.querySelector('#save-warning').hidden = false; }
   const item = document.createElement('article');
   item.className = 'entry';
@@ -45,8 +45,8 @@ const entries = cards.map(card => {
     if (done) completed.add(key);
     else completed.delete(key);
     try {
-      if (done) localStorage.setItem(keyPrefix + key, '1');
-      else localStorage.removeItem(keyPrefix + key);
+      if (done) account.storage.setItem(keyPrefix + key, '1');
+      else account.storage.removeItem(keyPrefix + key);
     } catch { document.querySelector('#save-warning').hidden = false; }
     refresh();
   };

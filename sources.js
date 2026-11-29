@@ -18,7 +18,7 @@
     if (!user || user.length>60 || /https?:|[\r\n]/i.test(user)) throw Error('请填写抖音用户名或抖音号。');
     return {id:'dy:'+user,href:'https://www.douyin.com/search/'+encodeURIComponent(user)+'?type=user',title:'在抖音查找 @'+user};
   }
-  function read() { return JSON.parse(localStorage.getItem(key)||'[]'); }
+  function read() { return JSON.parse(account.storage.getItem(key)||'[]'); }
   function render(items) {
     const list=get('saved-sources'); list.replaceChildren();
     for(const item of items) {
@@ -34,7 +34,7 @@
         const item=parse(get(input).value),items=read();
         const found=items.findIndex(row=>row.id===item.id);
         if(found<0) items.unshift(item); else items[found]=item;
-        localStorage.setItem(key,JSON.stringify(items)); render(items);
+        account.storage.setItem(key,JSON.stringify(items)); render(items);
         get(input).value='';
         get('source-status').textContent=form==='dy-source'?'已保存账号。点下方链接搜索该用户，再进入主页查看公开收藏。':'已保存分享入口，点下方链接可在小红书查看。';
       } catch(error) {get('source-status').textContent=error.name==='Error'?error.message:'保存失败，请检查链接和浏览器存储权限。';}
